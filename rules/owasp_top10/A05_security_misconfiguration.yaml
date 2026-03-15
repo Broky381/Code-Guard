@@ -1,0 +1,61 @@
+rules:
+  - id: OWASP-A05-2021-PY-DEBUG-1
+    issue: "Debug mode enabled in Python web framework"
+    name: "Debug mode enabled in Python web framework"
+    title: "Debug mode (Flask/Django) may expose sensitive information"
+    description: >
+      ตรวจพบการตั้งค่า debug=True หรือ DEBUG = True ในโค้ด Python ซึ่งไม่ควรใช้ใน production
+      เพราะ error page และข้อมูลภายในระบบอาจรั่วไหล
+    owasp_category: "A05: Security Misconfiguration"
+    type: "Insecure Config"
+    severity: Medium
+    languages:
+      - python
+    pattern: (?i)\b(debug\s*=\s*True|DEBUG\s*=\s*True)\b
+    example_vulnerable_code: |
+      app.run(debug=True)
+      DEBUG = True
+    recommendation: >
+      ปิด debug mode ใน production (debug=False) และใช้ logging/error handling อย่างเหมาะสม
+    disabled: false
+
+  - id: OWASP-A05-2021-PY-ALLOWED-HOSTS-1
+    issue: "Django ALLOWED_HOSTS allows all (*)"
+    name: "Django ALLOWED_HOSTS set to *"
+    title: "Insecure Django ALLOWED_HOSTS configuration"
+    description: >
+      ตรวจพบการตั้งค่า ALLOWED_HOSTS = ['*'] หรือ ALLOWED_HOSTS = ["*"]
+      ซึ่งเปิดให้รับ Host header จากทุกโดเมน ไม่เหมาะสมสำหรับ production
+    owasp_category: "A05: Security Misconfiguration"
+    type: "Insecure Config"
+    severity: Medium
+    languages:
+      - python
+    pattern: (?i)ALLOWED_HOSTS\s*=\s*\[\s*['\"]\*['\"]\s*\]
+    recommendation: >
+      กำหนด ALLOWED_HOSTS ให้ระบุโดเมน/hostname ที่อนุญาตเท่านั้น
+      ไม่ควรใช้ wildcard * ใน production
+    disabled: false
+
+  - id: OWASP-A05-2021-CORS-ANY-ORIGIN-1
+    issue: "CORS allows any origin (*)"
+    name: "Access-Control-Allow-Origin: *"
+    title: "Overly permissive CORS configuration"
+    description: >
+      ตรวจพบการตั้งค่า Access-Control-Allow-Origin เป็น * ในโค้ดหรือ config
+      ซึ่งอาจเปิดให้ domain ใดก็ได้เข้าถึง resource ได้
+    owasp_category: "A05: Security Misconfiguration"
+    type: "Insecure Config"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)Access-Control-Allow-Origin['\"]?\s*[:=]\s*['\"]\*['\"]
+    recommendation: >
+      กำหนด CORS ให้เฉพาะเจาะจงกับ origin ที่เชื่อถือได้
+      หลีกเลี่ยงการใช้ * ใน header Access-Control-Allow-Origin
+    disabled: false
+
+ast_rules: []
+

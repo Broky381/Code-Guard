@@ -1,0 +1,40 @@
+rules:
+  - id: OWASP-A04-2021-DEBUG-1
+    issue: "Debug or development mode enabled in code"
+    name: "Debug mode enabled"
+    title: "Debug/development mode may be enabled"
+    description: >
+      ตรวจพบการเปิด debug mode หรือ development mode ซึ่งอาจเปิดข้อมูลละเอียดหรือ bypass การตรวจสอบ
+      ไม่ควรใช้ใน production
+    owasp_category: "A04: Insecure Design"
+    type: "Insecure Config"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(DEBUG\s*=\s*True|debug\s*=\s*true|app\.run\s*\([^)]*debug\s*=\s*True|NODE_ENV\s*=\s*['\"]development['\"]|setDevMode|\.setDebug\(true)
+    recommendation: >
+      ปิด debug ใน production ใช้ environment variable เพื่อสลับโหมด
+    disabled: false
+
+  - id: OWASP-A04-2021-NO-RATE-LIMIT-1
+    issue: "Sensitive action without rate limiting hint"
+    name: "Sensitive endpoint without rate limit"
+    title: "Login or sensitive route may lack rate limiting"
+    description: >
+      ตรวจพบ route/endpoint ที่เกี่ยวกับ login, reset password หรือการยืนยันตัวตน
+      ซึ่งควรมี rate limiting เพื่อป้องกัน brute force
+    owasp_category: "A04: Insecure Design"
+    type: "Missing Control"
+    severity: Low
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(@app\.route\s*\(['\"].*login|/login|/reset-password|/forgot|/auth/|login\s*\(|resetPassword)
+    recommendation: >
+      เพิ่ม rate limiting และ account lockout สำหรับ login และฟังก์ชันที่อ่อนไหว
+    disabled: false
+
+ast_rules: []

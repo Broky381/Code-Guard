@@ -1,0 +1,37 @@
+rules:
+  - id: OWASP-A06-2021-EVAL-1
+    issue: "Use of eval() with user input (dangerous deserialization)"
+    name: "eval() or dynamic code execution"
+    title: "eval() or exec() with dynamic content"
+    description: >
+      ตรวจพบการใช้ eval() หรือ exec() กับสตริงที่อาจมาจากผู้ใช้
+      ซึ่งอาจนำไปสู่ code injection และการโจมตีแบบ deserialization
+    owasp_category: "A06: Vulnerable and Outdated Components"
+    type: "Dangerous Function"
+    severity: High
+    languages:
+      - python
+      - javascript
+    pattern: (?i)(eval\s*\(|exec\s*\(|Function\s*\([^)]*\)\s*\(|setTimeout\s*\([^,]+,\s*0\s*\)|new Function\s*\()
+    recommendation: >
+      หลีกเลี่ยง eval/exec กับ input จากผู้ใช้ ใช้วิธีอื่นแทน (JSON, sandbox, allowlist)
+    disabled: false
+
+  - id: OWASP-A06-2021-PICKLE-1
+    issue: "Unsafe deserialization (pickle, yaml.load)"
+    name: "Unsafe deserialization"
+    title: "pickle.loads or yaml.load without safe loader"
+    description: >
+      ตรวจพบการ deserialize ข้อมูลด้วย pickle.loads หรือ yaml.load (ไม่ใช่ yaml.safe_load)
+      ซึ่งเสี่ยงต่อ arbitrary code execution
+    owasp_category: "A06: Vulnerable and Outdated Components"
+    type: "Unsafe Deserialization"
+    severity: High
+    languages:
+      - python
+    pattern: (?i)(pickle\.loads\s*\(|yaml\.load\s*\((?!.*Loader\s*=))
+    recommendation: >
+      ใช้ yaml.safe_load แทน yaml.load หลีกเลี่ยง pickle กับข้อมูลที่ไม่น่าเชื่อถือ
+    disabled: false
+
+ast_rules: []

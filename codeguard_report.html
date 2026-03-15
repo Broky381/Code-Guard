@@ -1,0 +1,53 @@
+
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>CodeGuard Report</title>
+        <style>
+            body { font-family: Arial, sans-serif; padding: 20px; }
+            h1 { color: #2c3e50; }
+            .result { margin-bottom: 15px; }
+            .line { color: #c0392b; font-weight: bold; }
+            .code { background-color: #f9f9f9; padding: 5px; border-left: 4px solid #c0392b; }
+        </style>
+    </head>
+    <body>
+        <h1>🛡️ CodeGuard Vulnerability Scan Report</h1>
+        <p><strong>วันที่:</strong> 2025-07-15 15:58:34</p>
+        <hr>
+    
+            <div class="result">
+                <br>
+                <span class="line">[Line 2]</span> - หลีกเลี่ยงการใช้ eval เพราะไม่ปลอดภัย<br>
+                <div class="code">eval("print(name)")</div>
+                <hr>
+            </div>
+            
+            <div class="result">
+                <br>
+                <span class="line">[Line 2]</span> - ตรวจพบการใช้ print อาจเผยข้อมูลในการ debug<br>
+                <div class="code">eval("print(name)")</div>
+                <hr>
+            </div>
+            
+            <div class="result">
+                <br>
+                <span class="line">[Line 3]</span> - ตรวจพบการเก็บรหัสผ่านในโค้ด<br>
+                <div class="code">password = "123456"</div>
+                <hr>
+            </div>
+            
+            <div class="result">
+                <br>
+                <span class="line">[Line 4]</span> - หลีกเลี่ยงการใช้ eval เพราะไม่ปลอดภัย<br>
+                <div class="code">eval("print(password)")</div>
+                <hr>
+            </div>
+            
+            <div class="result">
+                <br>
+                <span class="line">[Line 4]</span> - ตรวจพบการใช้ print อาจเผยข้อมูลในการ debug<br>
+                <div class="code">eval("print(password)")</div>
+                <hr>
+            </div>
+            </body></html>

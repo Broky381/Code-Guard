@@ -1,0 +1,157 @@
+{
+    "results": [],
+    "scanned_content": {
+        "validate_plugins.py": "#!/usr/bin/env python3\n\"\"\"\nPlugin Collection Validator\n===========================\nValidates all plugins in the collection against the Claude Code plugin spec:\n- plugin.json manifest: required fields, author attribution, keywords\n- Skills: YAML frontmatter (name must match directory, description required)\n- Commands: YAML frontmatter (description and argument-hint required)\n- Cross-references: commands referencing skills that exist in the same plugin\n- README: exists and has expected sections\n\nBased on:\n- Anthropic plugin-dev README (https://github.com/anthropics/claude-code/tree/main/plugins/plugin-dev)\n- agentskills.io specification\n- Claude Code plugins reference (https://code.claude.com/docs/en/plugins-reference)\n\nAuthor: Pawe\u0142 Huryn \u2014 The Product Compass Newsletter (https://www.productcompass.pm)\n\"\"\"\n\nimport json\nimport os\nimport re\nimport sys\nfrom pathlib import Path\nfrom typing import Optional\n\n\n# \u2500\u2500\u2500 Configuration \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\n# Required plugin.json fields per spec\nREQUIRED_MANIFEST_FIELDS = [\"name\", \"version\", \"description\"]\nRECOMMENDED_MANIFEST_FIELDS = [\"author\", \"keywords\", \"homepage\", \"license\"]\nREQUIRED_AUTHOR_FIELDS = [\"name\", \"email\"]\nRECOMMENDED_AUTHOR_FIELDS = [\"url\"]\n\n# Required skill frontmatter fields\nREQUIRED_SKILL_FIELDS = [\"name\", \"description\"]\n\n# Required command frontmatter fields\nREQUIRED_COMMAND_FIELDS = [\"description\"]\nRECOMMENDED_COMMAND_FIELDS = [\"argument-hint\"]\n\n# Expected README sections (case-insensitive substring match)\nEXPECTED_README_SECTIONS = [\"overview\", \"install\", \"skill\", \"command\"]\n\n\n# \u2500\u2500\u2500 ANSI Colors \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nclass C:\n    RED = \"\\033[91m\"\n    GREEN = \"\\033[92m\"\n    YELLOW = \"\\033[93m\"\n    BLUE = \"\\033[94m\"\n    CYAN = \"\\033[96m\"\n    BOLD = \"\\033[1m\"\n    DIM = \"\\033[2m\"\n    RESET = \"\\033[0m\"\n\n\n# \u2500\u2500\u2500 Helpers \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ndef parse_yaml_frontmatter(content: str) -> Optional[dict]:\n    \"\"\"Extract YAML frontmatter from a markdown file (between --- markers).\"\"\"\n    if not content.startswith(\"---\"):\n        return None\n    end = content.find(\"---\", 3)\n    if end == -1:\n        return None\n    fm_text = content[3:end].strip()\n    # Simple YAML parser for flat key-value pairs\n    result = {}\n    for line in fm_text.split(\"\\n\"):\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        match = re.match(r'^(\\S+):\\s*(.+)$', line)\n        if match:\n            key = match.group(1)\n            value = match.group(2).strip().strip('\"').strip(\"'\")\n            result[key] = value\n    return result\n\n\ndef count_words(content: str) -> int:\n    \"\"\"Count words in markdown content (excluding frontmatter).\"\"\"\n    # Strip frontmatter\n    if content.startswith(\"---\"):\n        end = content.find(\"---\", 3)\n        if end != -1:\n            content = content[end + 3:]\n    return len(content.split())\n\n\n# \u2500\u2500\u2500 Validators \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\nclass ValidationResult:\n    def __init__(self):\n        self.errors: list[str] = []      # Must fix\n        self.warnings: list[str] = []    # Should fix\n        self.info: list[str] = []        # FYI\n\n    def error(self, msg: str):\n        self.errors.append(msg)\n\n    def warn(self, msg: str):\n        self.warnings.append(msg)\n\n    def note(self, msg: str):\n        self.info.append(msg)\n\n    @property\n    def ok(self) -> bool:\n        return len(self.errors) == 0\n\n\ndef validate_manifest(plugin_dir: str) -> ValidationResult:\n    \"\"\"Validate plugin.json manifest.\"\"\"\n    result = ValidationResult()\n    pj_path = os.path.join(plugin_dir, \".claude-plugin\", \"plugin.json\")\n\n    if not os.path.isfile(pj_path):\n        result.error(\"Missing .claude-plugin/plugin.json\")\n        return result\n\n    try:\n        with open(pj_path, \"r\") as f:\n            data = json.load(f)\n    except json.JSONDecodeError as e:\n        result.error(f\"Invalid JSON in plugin.json: {e}\")\n        return result\n\n    # Required fields\n    for field in REQUIRED_MANIFEST_FIELDS:\n        if field not in data or not data[field]:\n            result.error(f\"Missing required field: {field}\")\n\n    # Name must match directory name\n    dir_name = os.path.basename(plugin_dir)\n    if data.get(\"name\") and data[\"name\"] != dir_name:\n        result.error(f\"Name mismatch: plugin.json says '{data['name']}' but directory is '{dir_name}'\")\n\n    # Version format\n    version = data.get(\"version\", \"\")\n    if version and not re.match(r'^\\d+\\.\\d+\\.\\d+$', version):\n        result.warn(f\"Version '{version}' doesn't follow semver (x.y.z)\")\n\n    # Recommended fields\n    for field in RECOMMENDED_MANIFEST_FIELDS:\n        if field not in data:\n            result.warn(f\"Missing recommended field: {field}\")\n\n    # Author validation\n    author = data.get(\"author\")\n    if isinstance(author, dict):\n        for field in REQUIRED_AUTHOR_FIELDS:\n            if field not in author or not author[field]:\n                result.warn(f\"Missing author.{field}\")\n        for field in RECOMMENDED_AUTHOR_FIELDS:\n            if field not in author:\n                result.note(f\"Missing author.{field}\")\n    elif author is not None:\n        result.warn(\"Author should be an object with name, email, url fields\")\n\n    # Keywords validation\n    keywords = data.get(\"keywords\", [])\n    if not keywords:\n        result.warn(\"No keywords defined\")\n    elif not isinstance(keywords, list):\n        result.error(\"Keywords must be an array\")\n\n    # Description length check\n    desc = data.get(\"description\", \"\")\n    if desc and len(desc) < 20:\n        result.warn(f\"Description is very short ({len(desc)} chars)\")\n\n    result.note(f\"Version: {version}\")\n    result.note(f\"Keywords: {len(keywords) if isinstance(keywords, list) else 0}\")\n\n    return result\n\n\ndef validate_skill(skill_dir: str) -> ValidationResult:\n    \"\"\"Validate a single skill directory.\"\"\"\n    result = ValidationResult()\n    skill_name = os.path.basename(skill_dir)\n    skill_md = os.path.join(skill_dir, \"SKILL.md\")\n\n    if not os.path.isfile(skill_md):\n        result.error(\"Missing SKILL.md\")\n        return result\n\n    with open(skill_md, \"r\", encoding=\"utf-8\") as f:\n        content = f.read()\n\n    # Frontmatter check\n    fm = parse_yaml_frontmatter(content)\n    if fm is None:\n        result.error(\"Missing YAML frontmatter (must start with ---)\")\n        return result\n\n    # Required fields\n    for field in REQUIRED_SKILL_FIELDS:\n        if field not in fm or not fm[field]:\n            result.error(f\"Missing required frontmatter field: {field}\")\n\n    # Name must match directory name (agentskills.io spec)\n    if fm.get(\"name\") and fm[\"name\"] != skill_name:\n        result.error(f\"Name mismatch: frontmatter says '{fm['name']}' but directory is '{skill_name}'\")\n\n    # Description quality\n    desc = fm.get(\"description\", \"\")\n    if desc:\n        if len(desc) < 30:\n            result.warn(f\"Description is very short ({len(desc)} chars)\")\n        # Check for trigger phrases (recommended)\n        trigger_keywords = [\"trigger\", \"use when\", \"use for\"]\n        has_triggers = any(kw in desc.lower() for kw in trigger_keywords)\n        if not has_triggers:\n            result.note(\"Description lacks explicit trigger phrases (e.g., 'Triggers: ...')\")\n\n    # Word count\n    word_count = count_words(content)\n    result.note(f\"Word count: {word_count}\")\n    if word_count > 3000:\n        result.warn(f\"Skill is quite long ({word_count} words). Consider progressive disclosure with references/\")\n    elif word_count < 50:\n        result.warn(f\"Skill is very short ({word_count} words). May need more content.\")\n\n    return result\n\n\ndef validate_command(cmd_path: str) -> ValidationResult:\n    \"\"\"Validate a single command file.\"\"\"\n    result = ValidationResult()\n\n    with open(cmd_path, \"r\", encoding=\"utf-8\") as f:\n        content = f.read()\n\n    # Frontmatter check\n    fm = parse_yaml_frontmatter(content)\n    if fm is None:\n        result.error(\"Missing YAML frontmatter (must start with ---)\")\n        return result\n\n    # Required fields\n    for field in REQUIRED_COMMAND_FIELDS:\n        if field not in fm or not fm[field]:\n            result.error(f\"Missing required frontmatter field: {field}\")\n\n    # Recommended fields\n    for field in RECOMMENDED_COMMAND_FIELDS:\n        if field not in fm or not fm[field]:\n            result.warn(f\"Missing recommended frontmatter field: {field}\")\n\n    # Description quality\n    desc = fm.get(\"description\", \"\")\n    if desc and len(desc) < 10:\n        result.warn(f\"Description is very short ({len(desc)} chars)\")\n\n    # Check if command references skills (informational)\n    skill_refs = re.findall(r'\\*\\*(\\w[\\w-]+)\\*\\*\\s+skill', content)\n    if skill_refs:\n        result.note(f\"References skills: {', '.join(skill_refs)}\")\n\n    return result\n\n\ndef validate_readme(plugin_dir: str) -> ValidationResult:\n    \"\"\"Validate plugin README.md.\"\"\"\n    result = ValidationResult()\n    readme_path = os.path.join(plugin_dir, \"README.md\")\n\n    if not os.path.isfile(readme_path):\n        result.warn(\"Missing README.md\")\n        return result\n\n    with open(readme_path, \"r\", encoding=\"utf-8\") as f:\n        content = f.read().lower()\n\n    # Check for expected sections\n    for section in EXPECTED_README_SECTIONS:\n        if section not in content:\n            result.note(f\"README may be missing '{section}' section\")\n\n    result.note(f\"README: {count_words(content)} words\")\n    return result\n\n\ndef validate_cross_references(plugin_dir: str, skill_names: list[str]) -> ValidationResult:\n    \"\"\"Check that commands reference skills that actually exist in this plugin.\"\"\"\n    result = ValidationResult()\n    cmds_dir = os.path.join(plugin_dir, \"commands\")\n\n    if not os.path.isdir(cmds_dir):\n        return result\n\n    for cmd_file in sorted(os.listdir(cmds_dir)):\n        if not cmd_file.endswith(\".md\"):\n            continue\n        cmd_path = os.path.join(cmds_dir, cmd_file)\n        with open(cmd_path, \"r\", encoding=\"utf-8\") as f:\n            content = f.read()\n\n        # Find skill references like **skill-name** skill\n        refs = re.findall(r'\\*\\*(\\w[\\w-]+)\\*\\*\\s+skill', content)\n        for ref in refs:\n            if ref not in skill_names:\n                result.warn(f\"Command {cmd_file} references skill '{ref}' not found in this plugin\")\n\n    return result\n\n\n# \u2500\u2500\u2500 Main Validator \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\n\ndef validate_plugin(plugin_dir: str) -> dict:\n    \"\"\"Run all validations on a single plugin.\"\"\"\n    plugin_name = os.path.basename(plugin_dir)\n    results = {\"name\": plugin_name, \"sections\": {}}\n\n    # 1. Manifest\n    results[\"sections\"][\"manifest\"] = validate_manifest(plugin_dir)\n\n    # 2. Skills\n    skills_dir = os.path.join(plugin_dir, \"skills\")\n    skill_names = []\n    skill_results = {}\n    if os.path.isdir(skills_dir):\n        for skill_name in sorted(os.listdir(skills_dir)):\n            skill_path = os.path.join(skills_dir, skill_name)\n            if os.path.isdir(skill_path):\n                skill_names.append(skill_name)\n                skill_results[skill_name] = validate_skill(skill_path)\n    results[\"sections\"][\"skills\"] = skill_results\n    results[\"skill_count\"] = len(skill_names)\n\n    # 3. Commands\n    cmds_dir = os.path.join(plugin_dir, \"commands\")\n    cmd_results = {}\n    if os.path.isdir(cmds_dir):\n        for cmd_file in sorted(os.listdir(cmds_dir)):\n            if cmd_file.endswith(\".md\"):\n                cmd_path = os.path.join(cmds_dir, cmd_file)\n                cmd_results[cmd_file] = validate_command(cmd_path)\n    results[\"sections\"][\"commands\"] = cmd_results\n    results[\"command_count\"] = len(cmd_results)\n\n    # 4. README\n    results[\"sections\"][\"readme\"] = validate_readme(plugin_dir)\n\n    # 5. Cross-references\n    results[\"sections\"][\"cross-refs\"] = validate_cross_references(plugin_dir, skill_names)\n\n    return results\n\n\ndef print_validation_result(label: str, vr: ValidationResult, indent: int = 4):\n    \"\"\"Print a single validation result.\"\"\"\n    prefix = \" \" * indent\n    if vr.errors:\n        for e in vr.errors:\n            print(f\"{prefix}{C.RED}\u2717 ERROR:{C.RESET} {e}\")\n    if vr.warnings:\n        for w in vr.warnings:\n            print(f\"{prefix}{C.YELLOW}\u26a0 WARN:{C.RESET}  {w}\")\n    if vr.info:\n        for i in vr.info:\n            print(f\"{prefix}{C.DIM}\u2139 {i}{C.RESET}\")\n\n\ndef print_report(all_results: list[dict]):\n    \"\"\"Print the full validation report.\"\"\"\n    total_errors = 0\n    total_warnings = 0\n    total_skills = 0\n    total_commands = 0\n\n    print(f\"\\n{C.BOLD}{'='*70}\")\n    print(f\" Plugin Collection Validator \u2014 Report\")\n    print(f\"{'='*70}{C.RESET}\\n\")\n\n    for plugin in all_results:\n        name = plugin[\"name\"]\n        sc = plugin[\"skill_count\"]\n        cc = plugin[\"command_count\"]\n        total_skills += sc\n        total_commands += cc\n\n        # Count errors/warnings for this plugin\n        p_errors = 0\n        p_warnings = 0\n        for key, section in plugin[\"sections\"].items():\n            if isinstance(section, ValidationResult):\n                p_errors += len(section.errors)\n                p_warnings += len(section.warnings)\n            elif isinstance(section, dict):\n                for vr in section.values():\n                    p_errors += len(vr.errors)\n                    p_warnings += len(vr.warnings)\n\n        total_errors += p_errors\n        total_warnings += p_warnings\n\n        # Plugin header\n        status = f\"{C.GREEN}\u2713 PASS{C.RESET}\" if p_errors == 0 else f\"{C.RED}\u2717 FAIL{C.RESET}\"\n        warn_str = f\" {C.YELLOW}({p_warnings} warnings){C.RESET}\" if p_warnings > 0 else \"\"\n        print(f\"{C.BOLD}{C.CYAN}\u250c\u2500 {name}{C.RESET}  [{sc} skills, {cc} commands]  {status}{warn_str}\")\n\n        # Manifest\n        manifest = plugin[\"sections\"][\"manifest\"]\n        if manifest.errors or manifest.warnings:\n            print(f\"  {C.BOLD}Manifest:{C.RESET}\")\n            print_validation_result(\"manifest\", manifest)\n\n        # Skills with issues\n        skill_results = plugin[\"sections\"][\"skills\"]\n        skills_with_issues = {k: v for k, v in skill_results.items() if v.errors or v.warnings}\n        if skills_with_issues:\n            print(f\"  {C.BOLD}Skills with issues:{C.RESET}\")\n            for sname, vr in skills_with_issues.items():\n                print(f\"    {sname}:\")\n                print_validation_result(sname, vr, indent=6)\n\n        # Commands with issues\n        cmd_results = plugin[\"sections\"][\"commands\"]\n        cmds_with_issues = {k: v for k, v in cmd_results.items() if v.errors or v.warnings}\n        if cmds_with_issues:\n            print(f\"  {C.BOLD}Commands with issues:{C.RESET}\")\n            for cname, vr in cmds_with_issues.items():\n                print(f\"    {cname}:\")\n                print_validation_result(cname, vr, indent=6)\n\n        # README\n        readme = plugin[\"sections\"][\"readme\"]\n        if readme.errors or readme.warnings:\n            print(f\"  {C.BOLD}README:{C.RESET}\")\n            print_validation_result(\"readme\", readme)\n\n        # Cross-references\n        xrefs = plugin[\"sections\"][\"cross-refs\"]\n        if xrefs.errors or xrefs.warnings:\n            print(f\"  {C.BOLD}Cross-references:{C.RESET}\")\n            print_validation_result(\"cross-refs\", xrefs)\n\n        print(f\"{C.CYAN}\u2514{'\u2500'*69}{C.RESET}\\n\")\n\n    # Summary\n    print(f\"{C.BOLD}{'='*70}\")\n    print(f\" Summary\")\n    print(f\"{'='*70}{C.RESET}\")\n    print(f\"  Plugins:   {len(all_results)}\")\n    print(f\"  Skills:    {total_skills}\")\n    print(f\"  Commands:  {total_commands}\")\n    print(f\"  Total:     {total_skills + total_commands} components\")\n    print()\n    if total_errors == 0:\n        print(f\"  {C.GREEN}{C.BOLD}\u2713 ALL CHECKS PASSED{C.RESET} ({total_warnings} warnings)\")\n    else:\n        print(f\"  {C.RED}{C.BOLD}\u2717 {total_errors} ERRORS{C.RESET}, {total_warnings} warnings\")\n    print()\n\n    return total_errors\n\n\ndef main():\n    \"\"\"Find and validate all plugins in the collection.\"\"\"\n    # Ensure UTF-8 output on Windows\n    if sys.platform == 'win32':\n        import io\n        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')\n\n    # Determine base path\n    if len(sys.argv) > 1:\n        base_path = sys.argv[1]\n    else:\n        base_path = os.path.dirname(os.path.abspath(__file__))\n\n    if not os.path.isdir(base_path):\n        print(f\"Error: {base_path} is not a directory\")\n        sys.exit(1)\n\n    # Find all plugin directories (those containing .claude-plugin/)\n    plugin_dirs = []\n    for entry in sorted(os.listdir(base_path)):\n        full_path = os.path.join(base_path, entry)\n        if os.path.isdir(full_path) and os.path.isdir(os.path.join(full_path, \".claude-plugin\")):\n            plugin_dirs.append(full_path)\n\n    if not plugin_dirs:\n        print(f\"No plugins found in {base_path}\")\n        print(\"(Looking for directories containing .claude-plugin/)\")\n        sys.exit(1)\n\n    print(f\"Found {len(plugin_dirs)} plugins in {base_path}\\n\")\n\n    # Validate each plugin\n    all_results = []\n    for pd in plugin_dirs:\n        all_results.append(validate_plugin(pd))\n\n    # Print report\n    errors = print_report(all_results)\n\n    sys.exit(1 if errors > 0 else 0)\n\n\nif __name__ == \"__main__\":\n    main()\n"
+    },
+    "security_score": 100,
+    "safe_files": [
+        "validate_plugins.py"
+    ],
+    "summary": {
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "total_risk": 0,
+        "security_score": 100
+    },
+    "_metadata": {
+        "project_name": "pm-skills.git",
+        "timestamp_iso": "2026-03-14T06:52:42.207232",
+        "scan_function_name": "clone_and_scan",
+        "scan_args": [
+            "https://github.com/phuryn/pm-skills.git",
+            [
+                {
+                    "id": "hardcoded-password-js",
+                    "severity": "Medium",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e01\u0e47\u0e1a\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19\u0e43\u0e19\u0e42\u0e04\u0e49\u0e14",
+                    "pattern": "password\\s*=\\s*\".*\"",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-secret-generic-java",
+                    "pattern": "(?i)(api_key|secret_key|access_key|auth_token|api_token)\\s*=\\s*['\"].+['\"]",
+                    "issue": "Found a potentially hardcoded secret. Avoid storing secrets in source code.",
+                    "severity": "Medium",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "debug-print-java",
+                    "pattern": "\\bSystem\\.(out|err)\\.print(ln)?\\s*\\(",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 System.out.print/println \u0e2d\u0e32\u0e08\u0e40\u0e1c\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e19\u0e01\u0e32\u0e23 debug",
+                    "severity": "Low",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "insecure-eval",
+                    "pattern": "\\beval\\s*\\(",
+                    "issue": "\u0e2b\u0e25\u0e35\u0e01\u0e40\u0e25\u0e35\u0e48\u0e22\u0e07\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 eval \u0e40\u0e1e\u0e23\u0e32\u0e30\u0e44\u0e21\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-secret-generic-js",
+                    "pattern": "(?i)(api_key|secret_key|access_key|auth_token|api_token)\\s*=\\s*['\"].+['\"]",
+                    "issue": "Found a potentially hardcoded secret. Avoid storing secrets in source code.",
+                    "severity": "Medium",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "xss-innerhtml",
+                    "pattern": "\\.innerHTML\\s*[+]?=",
+                    "issue": "\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 innerHTML \u0e2d\u0e32\u0e08\u0e19\u0e33\u0e44\u0e1b\u0e2a\u0e39\u0e48\u0e0a\u0e48\u0e2d\u0e07\u0e42\u0e2b\u0e27\u0e48 Cross-Site Scripting (XSS). \u0e04\u0e27\u0e23\u0e43\u0e0a\u0e49 textContent \u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e18\u0e35\u0e2d\u0e37\u0e48\u0e19\u0e17\u0e35\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "xss-document-write",
+                    "pattern": "document\\.(write|writeln)\\s*\\(",
+                    "issue": "\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 document.write/document.writeln \u0e2d\u0e32\u0e08\u0e19\u0e33\u0e44\u0e1b\u0e2a\u0e39\u0e48\u0e0a\u0e48\u0e2d\u0e07\u0e42\u0e2b\u0e27\u0e48 Cross-Site Scripting (XSS)",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-password-py",
+                    "severity": "Low",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e01\u0e47\u0e1a\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19\u0e43\u0e19\u0e42\u0e04\u0e49\u0e14",
+                    "pattern": "password\\s*=\\s*\".*\"",
+                    "languages": [
+                        "python"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-secret-generic-py",
+                    "pattern": "(?i)(api_key|secret_key|access_key|auth_token|api_token)\\s*=\\s*['\"].+['\"]",
+                    "issue": "Found a potentially hardcoded secret. Avoid storing secrets in source code.",
+                    "severity": "Medium",
+                    "languages": [
+                        "python"
+                    ],
+                    "disabled": false
+                }
+            ],
+            [
+                {
+                    "id": "OWASP-A03-JAVA-CMDINJ-1",
+                    "issue": "Command Injection via Runtime.exec()",
+                    "severity": "High",
+                    "match": {
+                        "class": "Runtime",
+                        "method": "exec"
+                    },
+                    "disabled": false,
+                    "ast_language": "java"
+                },
+                {
+                    "id": "OWASP-A03-JAVA-CMDINJ-2",
+                    "issue": "ProcessBuilder with variable command (Command Injection risk)",
+                    "severity": "High",
+                    "match": {
+                        "class": "ProcessBuilder",
+                        "method": "start"
+                    },
+                    "disabled": false,
+                    "ast_language": "java"
+                },
+                {
+                    "id": "ast-eval-call",
+                    "match": {
+                        "type": [
+                            "Call"
+                        ],
+                        "func_id": "eval"
+                    },
+                    "issue": "Using eval can lead to arbitrary code execution.",
+                    "severity": "High",
+                    "languages": [
+                        "python"
+                    ],
+                    "disabled": false
+                }
+            ]
+        ],
+        "scan_kwargs": {}
+    }
+}

@@ -1,0 +1,5 @@
+name: typescript
+id: tyscript
+extensions:
+- .ts
+use_ast: false

@@ -1,0 +1,32 @@
+rules:
+- id: insecure-eval
+  pattern: \beval\s*\(
+  issue: หลีกเลี่ยงการใช้ eval เพราะไม่ปลอดภัย
+  severity: High
+  languages: [javascript]
+  disabled: false
+- id: hardcoded-password-js
+  pattern: password\s*=\s*".*"
+  issue: ตรวจพบการเก็บรหัสผ่านในโค้ด
+  severity: Medium
+  languages: [javascript]
+  disabled: false
+- id: hardcoded-secret-generic-js
+  pattern: (?i)(api_key|secret_key|access_key|auth_token|api_token)\s*=\s*['"].+['"]
+  issue: Found a potentially hardcoded secret. Avoid storing secrets in source code.
+  severity: Medium
+  languages: [javascript]
+  disabled: false
+- id: xss-innerhtml
+  pattern: \.innerHTML\s*[+]?=
+  issue: การใช้ innerHTML อาจนำไปสู่ช่องโหว่ Cross-Site Scripting (XSS). ควรใช้ textContent หรือวิธีอื่นที่ปลอดภัย
+  severity: High
+  languages: [javascript]
+  disabled: false
+- id: xss-document-write
+  pattern: document\.(write|writeln)\s*\(
+  issue: การใช้ document.write/document.writeln อาจนำไปสู่ช่องโหว่ Cross-Site Scripting (XSS)
+  severity: High
+  languages: [javascript]
+  disabled: false
+ast_rules: []

@@ -1,0 +1,23 @@
+rules:
+- id: hardcoded-password-py
+  severity: Low
+  issue: ตรวจพบการเก็บรหัสผ่านในโค้ด
+  pattern: password\s*=\s*".*"
+  languages: [python]
+  disabled: false
+- id: hardcoded-secret-generic-py
+  pattern: (?i)(api_key|secret_key|access_key|auth_token|api_token)\s*=\s*['"].+['"]
+  issue: Found a potentially hardcoded secret. Avoid storing secrets in source code.
+  severity: Medium
+  languages: [python]
+  disabled: false
+ast_rules:
+- id: ast-eval-call
+  match:
+    type:
+    - Call
+    func_id: eval
+  issue: Using eval can lead to arbitrary code execution.
+  severity: High
+  languages: [python]
+  disabled: false

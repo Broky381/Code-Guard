@@ -1,0 +1,40 @@
+rules:
+  - id: OWASP-A01-2021-PATH-TRAVERSE-1
+    issue: "Potential path traversal (file path from user input)"
+    name: "Path traversal risk"
+    title: "Path traversal or directory traversal risk"
+    description: >
+      ตรวจพบการเปิดไฟล์หรือโฟลเดอร์โดยใช้ path ที่อาจมาจากผู้ใช้ (open, read_file, Path)
+      โดยไม่มีการตรวจสอบหรือ normalize path ซึ่งอาจนำไปสู่การอ่านไฟล์นอกโฟลเดอร์ที่อนุญาต
+    owasp_category: "A01: Broken Access Control"
+    type: "Path Traversal"
+    severity: High
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(open\s*\([^)]*\+|read_file|Path\s*\([^)]*\+|fs\.readFile\s*\([^,]+,\s*|new FileInputStream\s*\([^)]*\+)
+    recommendation: >
+      ตรวจสอบและจำกัด path ให้อยู่ภายในโฟลเดอร์ที่อนุญาต ใช้ allowlist และ canonical path
+    disabled: false
+
+  - id: OWASP-A01-2021-IDOR-1
+    issue: "Direct object reference without access check"
+    name: "Direct object reference in URL or parameter"
+    title: "Potential IDOR: ID from request used directly"
+    description: >
+      ตรวจพบการนำค่า ID จาก request (getParameter, args, query) ไปใช้โดยตรงกับ database หรือ resource
+      โดยไม่มีขั้นตอนตรวจสอบสิทธิ์ ซึ่งเสี่ยงต่อ IDOR
+    owasp_category: "A01: Broken Access Control"
+    type: "IDOR"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(getParameter\s*\(|request\.args\.get|request\.form\.get|req\.query\.|params\.|query\.get)\s*\([^)]+\)\s*(?!\s*#)
+    recommendation: >
+      ตรวจสอบสิทธิ์ก่อนเข้าถึง resource อย่าใช้ ID จากผู้ใช้โดยตรงโดยไม่ตรวจสอบ ownership
+    disabled: false
+
+ast_rules: []

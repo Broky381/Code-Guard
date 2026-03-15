@@ -1,0 +1,14 @@
+rules:
+- id: xss-innerhtml
+  pattern: \.innerHTML\s*[+]?=
+  issue: การใช้ innerHTML อาจนำไปสู่ช่องโหว่ Cross-Site Scripting (XSS). ควรใช้ textContent หรือวิธีอื่นที่ปลอดภัย
+  severity: High
+  languages: [javascript]
+  disabled: false
+- id: xss-document-write
+  pattern: document\.(write|writeln)\s*\(
+  issue: การใช้ document.write/document.writeln อาจนำไปสู่ช่องโหว่ Cross-Site Scripting (XSS)
+  severity: High
+  languages: [javascript]
+  disabled: false
+ast_rules: []

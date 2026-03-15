@@ -1,0 +1,47 @@
+
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="utf-8">
+        <title>CodeGuard Report - large_mixed</title>
+        <style>
+            body { font-family: 'Segoe UI', Arial, sans-serif; padding: 24px; max-width: 900px; margin: 0 auto; }
+            h1 { color: #1a1a2e; margin-bottom: 8px; }
+            .meta { color: #555; font-size: 14px; margin-bottom: 20px; }
+            .summary { background: #f0f0f0; padding: 12px 16px; border-radius: 8px; margin-bottom: 24px; }
+            .summary table { border-collapse: collapse; }
+            .summary th { text-align: left; padding-right: 16px; color: #333; }
+            .result { margin-bottom: 20px; padding: 12px; border-radius: 8px; border-left: 4px solid #c0392b; background: #fafafa; }
+            .result.high { border-left-color: #c0392b; }
+            .result.medium { border-left-color: #d68910; }
+            .result.low { border-left-color: #27ae60; }
+            .file { font-weight: bold; color: #2c3e50; margin-bottom: 4px; }
+            .line { color: #c0392b; font-weight: bold; }
+            .code { background: #fff; padding: 8px; border-radius: 4px; font-family: Consolas, monospace; font-size: 13px; margin-top: 8px; overflow-x: auto; }
+            .severity { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 8px; }
+            .severity.high { background: #fadbd8; color: #c0392b; }
+            .severity.medium { background: #fdebd0; color: #d68910; }
+            .severity.low { background: #d5f4e6; color: #27ae60; }
+            .no-issues { color: #27ae60; font-size: 16px; padding: 20px 0; }
+            hr { border: none; border-top: 1px solid #ddd; margin: 16px 0; }
+        </style>
+    </head>
+    <body>
+        <h1>🛡️ CodeGuard รายงานช่องโหว่</h1>
+        <p class="meta"><strong>วันที่:</strong> 2026-03-12 14:47:33 &nbsp;|&nbsp; <strong>โปรเจกต์:</strong> large_mixed</p>
+        <div class="summary">
+            <table>
+                <tr><th>สูง</th><td>1</td></tr>
+                <tr><th>กลาง</th><td>0</td></tr>
+                <tr><th>ต่ำ</th><td>0</td></tr>
+                <tr><th>คะแนนความปลอดภัย</th><td>80/100</td></tr>
+            </table>
+        </div>
+        <hr>
+    
+            <div class="result high">
+                <div class="file">src\js\dom.js <span class="line">บรรทัด 7</span><span class="severity high">High</span> <span style="color:#666;font-size:12px;">(xss-innerhtml)</span></div>
+                <p>การใช้ innerHTML อาจนำไปสู่ช่องโหว่ Cross-Site Scripting (XSS). ควรใช้ textContent หรือวิธีอื่นที่ปลอดภัย</p>
+                <div class="code">el.innerHTML = &quot;&lt;div&gt;&quot; + html + &quot;&lt;/div&gt;&quot;;</div>
+            </div>
+            </body></html>

@@ -1,0 +1,40 @@
+rules:
+  - id: OWASP-A07-2021-WEAK-PASS-1
+    issue: "Weak password requirement or plain comparison"
+    name: "Weak password check"
+    title: "Password compared or stored in weak form"
+    description: >
+      ตรวจพบการเปรียบเทียบ password แบบ plain text หรือการเก็บ password โดยไม่ hash
+      ซึ่งขัดกับแนวทาง authentication ที่ปลอดภัย
+    owasp_category: "A07: Identification and Authentication Failures"
+    type: "Weak Authentication"
+    severity: High
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(password\s*==|\.equals\s*\(\s*password|if\s*\(\s*passwd\s*==|compare.*password|checkPassword\s*\([^)]*\)\s*==)
+    recommendation: >
+      ใช้ hash ที่เหมาะสม (bcrypt, Argon2) และเปรียบเทียบด้วย constant-time comparison
+    disabled: false
+
+  - id: OWASP-A07-2021-SESSION-1
+    issue: "Session or token in URL (may leak in logs)"
+    name: "Session/token in URL"
+    title: "Session ID or token passed in URL"
+    description: >
+      ตรวจพบการส่ง session id หรือ token ผ่าน query string/URL
+      ซึ่งอาจรั่วไหลผ่าน Referer, logs หรือ browser history
+    owasp_category: "A07: Identification and Authentication Failures"
+    type: "Session Management"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(session_id\s*=|token\s*=\s*request\.args|getParameter\s*\(\s*['\"]token|[\?&](sid|session|token)=)
+    recommendation: >
+      เก็บ session/token ใน cookie (HttpOnly, Secure) หรือ header ไม่ใส่ใน URL
+    disabled: false
+
+ast_rules: []

@@ -1,0 +1,37 @@
+rules:
+  - id: OWASP-A08-2021-INSECURE-DESER-1
+    issue: "ObjectInputStream without validation (Java)"
+    name: "Java insecure deserialization"
+    title: "ObjectInputStream used for deserialization"
+    description: >
+      ตรวจพบการใช้ ObjectInputStream เพื่ออ่าน object จาก stream
+      ซึ่งเสี่ยงต่อการโจมตีแบบ insecure deserialization ถ้าข้อมูลมาจากแหล่งที่ไม่น่าเชื่อถือ
+    owasp_category: "A08: Software and Data Integrity Failures"
+    type: "Insecure Deserialization"
+    severity: High
+    languages:
+      - java
+    pattern: new ObjectInputStream\s*\(
+    recommendation: >
+      หลีกเลี่ยงการ deserialize object จาก input ที่ไม่น่าเชื่อถือ
+      ใช้รูปแบบข้อมูลที่ปลอดภัย (JSON, etc.) และ validate ข้อมูล
+    disabled: false
+
+  - id: OWASP-A08-2021-SIGNATURE-1
+    issue: "Missing integrity check on external data"
+    name: "No integrity verification"
+    title: "External data used without checksum/signature"
+    description: >
+      ตรวจพบการโหลด script หรือ resource จาก URL โดยตรง (script src, import)
+      โดยไม่มี integrity check (SRI) ซึ่งอาจถูก tamper ได้
+    owasp_category: "A08: Software and Data Integrity Failures"
+    type: "Integrity"
+    severity: Medium
+    languages:
+      - javascript
+    pattern: (?i)(<script\s+src\s*=\s*['\"]https?://[^'\"]+['\"]\s*)(?!\s+integrity=)
+    recommendation: >
+      ใช้ Subresource Integrity (integrity=) สำหรับ script จาก CDN หรือ external
+    disabled: false
+
+ast_rules: []

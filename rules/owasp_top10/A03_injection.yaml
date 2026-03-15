@@ -1,0 +1,128 @@
+rules:
+  - id: OWASP-A03-2021-PY-SQLI-1
+    issue: "SQL Injection via string concatenation (Python)"
+    name: "SQL Injection via string concatenation (Python)"
+    title: "SQL Injection in Python execute() using string concatenation"
+    description: >
+      ตรวจพบการสร้าง SQL query ด้วยการต่อ string/format แล้วส่งเข้า cursor.execute()
+      โดยไม่มี parameter binding ซึ่งเสี่ยงต่อ SQL Injection
+    owasp_category: "A03: Injection"
+    type: "Injection"
+    severity: High
+    languages:
+      - python
+    pattern: (?i)cursor\.execute\(\s*f?["'].*\{.*\}.*["']\s*\+?.*\)
+    example_vulnerable_code: |
+      query = "SELECT * FROM users WHERE name = '" + user_input + "'"
+      cursor.execute(query)
+    recommendation: >
+      ใช้ parameterized queries / prepared statements:
+      cursor.execute("SELECT * FROM users WHERE name = %s", (user_input,))
+    disabled: false
+
+  - id: OWASP-A03-2021-JS-XSS-1
+    issue: "XSS via innerHTML assignment (JavaScript)"
+    name: "XSS via innerHTML assignment (JavaScript)"
+    title: "Potential XSS via assigning user-controlled data to innerHTML"
+    description: >
+      ตรวจพบการนำค่าที่อาจมาจากผู้ใช้ไปใส่ใน innerHTML โดยตรง
+      ซึ่งอาจทำให้เกิด DOM-based XSS ได้
+    owasp_category: "A03: Injection (XSS)"
+    type: "XSS"
+    severity: High
+    languages:
+      - javascript
+    pattern: \.innerHTML\s*=\s*[a-zA-Z0-9_\.]+\s*;
+    example_vulnerable_code: |
+      const name = location.search.substring(1);
+      document.getElementById("welcome").innerHTML = name;
+    recommendation: >
+      หลีกเลี่ยงการใช้ innerHTML กับ input ที่มาจากผู้ใช้
+      ใช้ textContent หรือใช้ library ที่มีการ escape/encode อัตโนมัติแทน
+    disabled: false
+
+  - id: OWASP-A03-2021-JAVA-XSS-1
+    issue: "XSS via HttpServletResponse print"
+    name: "XSS via HttpServletResponse print"
+    title: "Potential XSS via printing request parameter directly to response"
+    description: >
+      ตรวจพบการเขียนค่าจาก request parameter ไปยัง output response โดยไม่มีการ encode
+      ซึ่งอาจทำให้เกิด reflected XSS
+    owasp_category: "A03: Injection (XSS)"
+    type: "XSS"
+    severity: High
+    languages:
+      - java
+    pattern: getParameter\(\s*".*"\s*\)\s*\);
+    example_vulnerable_code: |
+      String name = request.getParameter("name");
+      response.getWriter().println("<h1>" + name + "</h1>");
+    recommendation: >
+      ใช้ HTML-encoding/escaping ก่อนจะเขียนลง response
+      หรือใช้ template engine ที่ทำ encoding ให้โดยอัตโนมัติ
+    disabled: false
+
+  - id: OWASP-A03-2021-JS-XSS-2
+    issue: "XSS via document.write"
+    name: "XSS via document.write"
+    title: "Potential XSS via document.write() with user-controlled input"
+    description: >
+      ตรวจพบการใช้ document.write() ซึ่งถ้าใส่ค่าจากผู้ใช้โดยตรง
+      อาจนำไปสู่ XSS ได้
+    owasp_category: "A03: Injection (XSS)"
+    type: "XSS"
+    severity: High
+    languages:
+      - javascript
+    pattern: document\.write\(\s*[a-zA-Z0-9_\.]+\s*\)
+    example_vulnerable_code: |
+      var name = location.hash.substring(1);
+      document.write("<h1>" + name + "</h1>");
+    recommendation: >
+      หลีกเลี่ยงการใช้ document.write กับ input ที่มาจากผู้ใช้
+      ใช้ DOM API ที่ปลอดภัยกว่าและทำ encoding/escaping แทน
+    disabled: false
+
+  - id: OWASP-A03-2021-PY-CMDINJ-1
+    issue: "Command Injection via os.system / os.popen / subprocess shell=True"
+    name: "Command Injection in Python OS / subprocess calls"
+    title: "Potential command injection via shell invocation with user input"
+    description: >
+      ตรวจพบการเรียกใช้คำสั่งระบบปฏิบัติการ (os.system, os.popen, subprocess.run/shell=True)
+      โดยต่อ string จากตัวแปรซึ่งอาจมาจากผู้ใช้ ทำให้ผู้โจมตีสามารถใส่คำสั่งเพิ่มเติมได้
+    owasp_category: "A03: Injection"
+    type: "Command Injection"
+    severity: High
+    languages:
+      - python
+    pattern: (?i)(os\.system\(\s*.+\+.+\)|os\.popen\(\s*.+\+.+\)|subprocess\.(run|Popen)\s*\([^)]*shell\s*=\s*True[^)]*\))
+    example_vulnerable_code: |
+      user = input("who: ")
+      os.system("echo hello " + user)
+    recommendation: >
+      หลีกเลี่ยงการต่อ string เพื่อเรียก shell ให้ใช้ list ของ arguments
+      และตั้ง shell=False หรือใช้ library ที่ทำ escaping/allowlist ให้แทน
+    disabled: false
+
+ast_rules: []
+
+java_ast_rules:
+  - id: OWASP-A03-2021-JAVA-CMDINJ-1
+    issue: "Command Injection via Runtime.exec() or ProcessBuilder"
+    name: "Runtime.exec() / ProcessBuilder (Command Injection risk)"
+    severity: High
+    owasp_category: "A03: Injection"
+    match:
+      class: "Runtime"
+      method: "exec"
+    disabled: false
+  - id: OWASP-A03-2021-JAVA-CMDINJ-2
+    issue: "ProcessBuilder with variable command (Command Injection risk)"
+    name: "ProcessBuilder.start()"
+    severity: High
+    owasp_category: "A03: Injection"
+    match:
+      class: "ProcessBuilder"
+      method: "start"
+    disabled: false
+

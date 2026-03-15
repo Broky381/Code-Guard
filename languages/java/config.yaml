@@ -1,0 +1,5 @@
+name: Java
+id: java
+extensions:
+  - .java
+use_ast: true

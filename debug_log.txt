@@ -1,0 +1,68 @@
+[2025-10-17 01:54:49.393670] --- Application Start ---
+[2025-10-17 01:54:49.838687] load_rules: Starting to load rules.
+[2025-10-17 01:54:49.838687] load_rules: No config passed, loading from file.
+[2025-10-17 01:54:49.839675] load_rules: Disabled rule files from config: []
+[2025-10-17 01:54:49.840683] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:54:49.856661] load_rules: Finished loading. Total regex rules: 23, Total AST rules: 5.
+[2025-10-17 01:54:49.857678] load_rules: Disabled rule IDs: []
+[2025-10-17 01:54:58.750615] scan_directory: Starting scan.
+[2025-10-17 01:54:58.752615] scan_directory: Received 23 regex rules and 5 AST rules.
+[2025-10-17 01:54:58.752615] scan_directory: Incoming disabled rule IDs: []
+[2025-10-17 01:54:58.753616] scan_directory: Using 23 active regex rules and 5 active AST rules.
+[2025-10-17 01:55:11.199680] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:11.200682] load_rules: Starting to load rules.
+[2025-10-17 01:55:11.200682] load_rules: Disabled rule files from config: ['javascript_rules.yaml']
+[2025-10-17 01:55:11.200682] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:11.201667] load_rules: Skipping disabled rule file: javascript_rules.yaml
+[2025-10-17 01:55:11.211190] load_rules: Finished loading. Total regex rules: 19, Total AST rules: 5.
+[2025-10-17 01:55:11.211190] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:13.414930] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:13.415928] load_rules: Starting to load rules.
+[2025-10-17 01:55:13.415928] load_rules: Disabled rule files from config: ['javascript_rules.yaml', 'java_rules.yaml']
+[2025-10-17 01:55:13.416928] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:13.416928] load_rules: Skipping disabled rule file: javascript_rules.yaml
+[2025-10-17 01:55:13.416928] load_rules: Skipping disabled rule file: java_rules.yaml
+[2025-10-17 01:55:13.424434] load_rules: Finished loading. Total regex rules: 16, Total AST rules: 5.
+[2025-10-17 01:55:13.425435] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:15.991346] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:15.992336] load_rules: Starting to load rules.
+[2025-10-17 01:55:15.992336] load_rules: Disabled rule files from config: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml']
+[2025-10-17 01:55:15.992336] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:15.992336] load_rules: Skipping disabled rule file: javascript_rules.yaml
+[2025-10-17 01:55:15.993335] load_rules: Skipping disabled rule file: java_rules.yaml
+[2025-10-17 01:55:15.993335] load_rules: Skipping disabled rule file: python_rules.yaml
+[2025-10-17 01:55:15.994345] load_rules: Finished loading. Total regex rules: 1, Total AST rules: 0.
+[2025-10-17 01:55:15.994345] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:23.721903] scan_directory: Starting scan.
+[2025-10-17 01:55:23.722882] scan_directory: Received 1 regex rules and 0 AST rules.
+[2025-10-17 01:55:23.722882] scan_directory: Incoming disabled rule IDs: []
+[2025-10-17 01:55:23.722882] scan_directory: Using 1 active regex rules and 0 active AST rules.
+[2025-10-17 01:55:29.871628] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:29.872625] load_rules: Starting to load rules.
+[2025-10-17 01:55:29.872625] load_rules: Disabled rule files from config: ['javascript_rules.yaml', 'java_rules.yaml']
+[2025-10-17 01:55:29.872625] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:29.872625] load_rules: Skipping disabled rule file: javascript_rules.yaml
+[2025-10-17 01:55:29.873625] load_rules: Skipping disabled rule file: java_rules.yaml
+[2025-10-17 01:55:29.881144] load_rules: Finished loading. Total regex rules: 16, Total AST rules: 5.
+[2025-10-17 01:55:29.881144] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:32.055878] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:32.056900] load_rules: Starting to load rules.
+[2025-10-17 01:55:32.056900] load_rules: Disabled rule files from config: ['javascript_rules.yaml']
+[2025-10-17 01:55:32.056900] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:32.056900] load_rules: Skipping disabled rule file: javascript_rules.yaml
+[2025-10-17 01:55:32.066733] load_rules: Finished loading. Total regex rules: 19, Total AST rules: 5.
+[2025-10-17 01:55:32.067778] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:35.279234] scan_directory: Starting scan.
+[2025-10-17 01:55:35.280233] scan_directory: Received 19 regex rules and 5 AST rules.
+[2025-10-17 01:55:35.280233] scan_directory: Incoming disabled rule IDs: []
+[2025-10-17 01:55:35.280233] scan_directory: Using 19 active regex rules and 5 active AST rules.
+[2025-10-17 01:55:40.335788] save_main_config: Attempting to save config to: C:\Users\66958\Desktop\Codeguard\.codeguard.yaml
+[2025-10-17 01:55:40.336789] load_rules: Starting to load rules.
+[2025-10-17 01:55:40.336789] load_rules: Disabled rule files from config: []
+[2025-10-17 01:55:40.337312] load_rules: Files to load: ['javascript_rules.yaml', 'java_rules.yaml', 'python_rules.yaml', 'test_rule_on_desktop.yaml']
+[2025-10-17 01:55:40.349829] load_rules: Finished loading. Total regex rules: 23, Total AST rules: 5.
+[2025-10-17 01:55:40.349829] load_rules: Disabled rule IDs: []
+[2025-10-17 01:55:45.446926] scan_directory: Starting scan.
+[2025-10-17 01:55:45.447935] scan_directory: Received 23 regex rules and 5 AST rules.
+[2025-10-17 01:55:45.448941] scan_directory: Incoming disabled rule IDs: []
+[2025-10-17 01:55:45.448941] scan_directory: Using 23 active regex rules and 5 active AST rules.

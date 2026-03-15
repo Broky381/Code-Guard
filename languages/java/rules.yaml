@@ -1,0 +1,36 @@
+rules:
+- id: hardcoded-password-js
+  severity: Medium
+  issue: ตรวจพบการเก็บรหัสผ่านในโค้ด
+  pattern: password\s*=\s*".*"
+  languages: [java]
+  disabled: false
+- id: hardcoded-secret-generic-java
+  pattern: (?i)(api_key|secret_key|access_key|auth_token|api_token)\s*=\s*['"].+['"]
+  issue: Found a potentially hardcoded secret. Avoid storing secrets in source code.
+  severity: Medium
+  languages: [java]
+  disabled: false
+- id: debug-print-java
+  pattern: \bSystem\.(out|err)\.print(ln)?\s*\(
+  issue: ตรวจพบการใช้ System.out.print/println อาจเผยข้อมูลในการ debug
+  severity: Low
+  languages: [java]
+  disabled: false
+ast_rules: []
+
+java_ast_rules:
+- id: OWASP-A03-JAVA-CMDINJ-1
+  issue: Command Injection via Runtime.exec()
+  severity: High
+  match:
+    class: Runtime
+    method: exec
+  disabled: false
+- id: OWASP-A03-JAVA-CMDINJ-2
+  issue: ProcessBuilder with variable command (Command Injection risk)
+  severity: High
+  match:
+    class: ProcessBuilder
+    method: start
+  disabled: false

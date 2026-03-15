@@ -1,0 +1,154 @@
+{
+    "results": [
+        {
+            "file_path": "vuln_js.js",
+            "line": 3,
+            "content": "container.innerHTML = \"<p>\" + userInput + \"</p>\";",
+            "id": "xss-innerhtml",
+            "pattern": "\\.innerHTML\\s*[+]?=",
+            "issue": "\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 innerHTML \u0e2d\u0e32\u0e08\u0e19\u0e33\u0e44\u0e1b\u0e2a\u0e39\u0e48\u0e0a\u0e48\u0e2d\u0e07\u0e42\u0e2b\u0e27\u0e48 Cross-Site Scripting (XSS). \u0e04\u0e27\u0e23\u0e43\u0e0a\u0e49 textContent \u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e18\u0e35\u0e2d\u0e37\u0e48\u0e19\u0e17\u0e35\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22",
+            "severity": "High",
+            "languages": [
+                "javascript"
+            ],
+            "disabled": false
+        }
+    ],
+    "scanned_content": {
+        "VulnJava.java": "public class VulnJava {\n    public static void run(String userArg) throws Exception {\n        // Vulnerable: command execution from user input\n        Runtime.getRuntime().exec(\"cmd /c \" + userArg);\n    }\n}\n\n",
+        "vuln_js.js": "// Vulnerable XSS: using innerHTML directly from user input\nexport function renderComment(container, userInput) {\n  container.innerHTML = \"<p>\" + userInput + \"</p>\";\n}\n\n// Vulnerable: hard-coded token\nconst TOKEN = \"ghp_exampletoken1234567890\";\n\n",
+        "vuln_python.py": "import os\nimport sqlite3\n\n\ndef vuln_sql_injection(db_path: str):\n    name = input(\"name: \")\n    conn = sqlite3.connect(db_path)\n    cur = conn.cursor()\n    # Vulnerable: string concatenation into SQL\n    cur.execute(\"SELECT id, name FROM users WHERE name = '\" + name + \"'\")\n    return cur.fetchall()\n\n\ndef vuln_cmd_injection():\n    user = input(\"who: \")\n    # Vulnerable: command injection\n    return os.popen(\"echo hello \" + user).read()\n\n\nAPI_KEY = \"sk_test_1234567890\"  # Vulnerable: hard-coded secret\n\n"
+    },
+    "security_score": 80,
+    "safe_files": [
+        "VulnJava.java",
+        "vuln_python.py"
+    ],
+    "summary": {
+        "high": 1,
+        "medium": 0,
+        "low": 0,
+        "total_risk": 20,
+        "security_score": 80
+    },
+    "_metadata": {
+        "project_name": "small_vuln",
+        "timestamp_iso": "2026-03-10T17:09:23.180688",
+        "scan_function_name": "scan_directory",
+        "scan_args": [
+            "C:/Users/66958/Desktop/Codeguard/test_samples/small_vuln",
+            [
+                {
+                    "id": "hardcoded-password-js",
+                    "severity": "Medium",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e01\u0e47\u0e1a\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19\u0e43\u0e19\u0e42\u0e04\u0e49\u0e14",
+                    "pattern": "password\\s*=\\s*\".*\"",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-secret-generic",
+                    "pattern": "(?i)(api_key|secret_key|access_key|auth_token|api_token)\\s*=\\s*['\"].+['\"]",
+                    "issue": "Found a potentially hardcoded secret. Avoid storing secrets in source code.",
+                    "severity": "Medium",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "debug-print-java",
+                    "pattern": "\\bSystem\\.(out|err)\\.print(ln)?\\s*\\(",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 System.out.print/println \u0e2d\u0e32\u0e08\u0e40\u0e1c\u0e22\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e43\u0e19\u0e01\u0e32\u0e23 debug",
+                    "severity": "Low",
+                    "languages": [
+                        "java"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "insecure-eval",
+                    "pattern": "\\beval\\s*\\(",
+                    "issue": "\u0e2b\u0e25\u0e35\u0e01\u0e40\u0e25\u0e35\u0e48\u0e22\u0e07\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 eval \u0e40\u0e1e\u0e23\u0e32\u0e30\u0e44\u0e21\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "xss-innerhtml",
+                    "pattern": "\\.innerHTML\\s*[+]?=",
+                    "issue": "\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 innerHTML \u0e2d\u0e32\u0e08\u0e19\u0e33\u0e44\u0e1b\u0e2a\u0e39\u0e48\u0e0a\u0e48\u0e2d\u0e07\u0e42\u0e2b\u0e27\u0e48 Cross-Site Scripting (XSS). \u0e04\u0e27\u0e23\u0e43\u0e0a\u0e49 textContent \u0e2b\u0e23\u0e37\u0e2d\u0e27\u0e34\u0e18\u0e35\u0e2d\u0e37\u0e48\u0e19\u0e17\u0e35\u0e48\u0e1b\u0e25\u0e2d\u0e14\u0e20\u0e31\u0e22",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "xss-document-write",
+                    "pattern": "document\\.(write|writeln)\\s*\\(",
+                    "issue": "\u0e01\u0e32\u0e23\u0e43\u0e0a\u0e49 document.write/document.writeln \u0e2d\u0e32\u0e08\u0e19\u0e33\u0e44\u0e1b\u0e2a\u0e39\u0e48\u0e0a\u0e48\u0e2d\u0e07\u0e42\u0e2b\u0e27\u0e48 Cross-Site Scripting (XSS)",
+                    "severity": "High",
+                    "languages": [
+                        "javascript"
+                    ],
+                    "disabled": false
+                },
+                {
+                    "id": "hardcoded-password-py",
+                    "severity": "Low",
+                    "issue": "\u0e15\u0e23\u0e27\u0e08\u0e1e\u0e1a\u0e01\u0e32\u0e23\u0e40\u0e01\u0e47\u0e1a\u0e23\u0e2b\u0e31\u0e2a\u0e1c\u0e48\u0e32\u0e19\u0e43\u0e19\u0e42\u0e04\u0e49\u0e14",
+                    "pattern": "password\\s*=\\s*\".*\"",
+                    "languages": [
+                        "python"
+                    ],
+                    "disabled": false
+                }
+            ],
+            [
+                {
+                    "id": "OWASP-A03-JAVA-CMDINJ-1",
+                    "issue": "Command Injection via Runtime.exec()",
+                    "severity": "High",
+                    "match": {
+                        "class": "Runtime",
+                        "method": "exec"
+                    },
+                    "disabled": false,
+                    "ast_language": "java"
+                },
+                {
+                    "id": "OWASP-A03-JAVA-CMDINJ-2",
+                    "issue": "ProcessBuilder with variable command (Command Injection risk)",
+                    "severity": "High",
+                    "match": {
+                        "class": "ProcessBuilder",
+                        "method": "start"
+                    },
+                    "disabled": false,
+                    "ast_language": "java"
+                },
+                {
+                    "id": "ast-eval-call",
+                    "match": {
+                        "type": [
+                            "Call"
+                        ],
+                        "func_id": "eval"
+                    },
+                    "issue": "Using eval can lead to arbitrary code execution.",
+                    "severity": "High",
+                    "languages": [
+                        "python"
+                    ],
+                    "disabled": false
+                }
+            ]
+        ],
+        "scan_kwargs": {}
+    }
+}

@@ -1,0 +1,5 @@
+disabled_rule_files:
+- python_rules.yaml
+disabled_rules: []
+exclude_paths: []
+rules_subdir: owasp_top10

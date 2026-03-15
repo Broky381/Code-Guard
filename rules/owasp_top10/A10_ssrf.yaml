@@ -1,0 +1,40 @@
+rules:
+  - id: OWASP-A10-2021-SSRF-REQ-1
+    issue: "Request to URL from user input (SSRF risk)"
+    name: "SSRF: URL from user input"
+    title: "HTTP request using URL from user input"
+    description: >
+      ตรวจพบการเรียก request (requests.get, fetch, URL, HttpClient) ด้วย URL ที่อาจมาจากผู้ใช้
+      โดยไม่มีการตรวจสอบหรือ block internal IP ซึ่งเสี่ยงต่อ SSRF
+    owasp_category: "A10: Server-Side Request Forgery (SSRF)"
+    type: "SSRF"
+    severity: High
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(requests\.(get|post)\s*\([^)]*\%|fetch\s*\([^)]*\+|new URL\s*\([^)]*\+|HttpClient\.(get|post)\s*\([^)]*\+|URL\.(openConnection|openStream)\s*\()
+    recommendation: >
+      ตรวจสอบ allowlist ของ scheme และ host กัน internal IP (127.0.0.1, 10.x, 169.254.x)
+    disabled: false
+
+  - id: OWASP-A10-2021-SSRF-OPEN-1
+    issue: "Open redirect or URL fetch with variable"
+    name: "Open redirect / URL from variable"
+    title: "Redirect or request URL from variable"
+    description: >
+      ตรวจพบการ redirect หรือ request ไปยัง URL ที่มาจาก parameter/ตัวแปร
+      ซึ่งอาจถูกใช้เป็น SSRF หรือ open redirect
+    owasp_category: "A10: Server-Side Request Forgery (SSRF)"
+    type: "SSRF/Redirect"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(redirect\s*\([^)]*request\.|location\s*=\s*[^;]*\+|send_redirect\s*\(|HttpServletResponse\.sendRedirect\s*\([^)]*\+)
+    recommendation: >
+      ตรวจสอบ URL ก่อน redirect หรือ request ใช้ allowlist และกัน internal addresses
+    disabled: false
+
+ast_rules: []

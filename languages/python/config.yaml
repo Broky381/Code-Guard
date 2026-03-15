@@ -1,0 +1,6 @@
+name: Python
+id: python
+extensions:
+  - .py
+  - .pyw
+use_ast: true

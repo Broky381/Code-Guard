@@ -1,0 +1,39 @@
+rules:
+  - id: OWASP-A09-2021-LOG-SENSITIVE-1
+    issue: "Sensitive data in log message"
+    name: "Logging sensitive data"
+    title: "Potential logging of sensitive information"
+    description: >
+      ตรวจพบการ log ข้อความที่มีคำว่า password, token, credit, card, cvv
+      ซึ่งอาจทำให้ข้อมูลสำคัญรั่วไหลผ่าน log files
+    owasp_category: "A09: Security Logging and Monitoring Failures"
+    type: "Sensitive Data in Logs"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(log\.|logger\.|console\.log|print\s*\().*(password|token|secret|credit|card|cvv|ssn)
+    recommendation: >
+      อย่า log ข้อมูลที่เป็นความลับ ให้ mask หรือไม่ log เลย
+    disabled: false
+
+  - id: OWASP-A09-2021-EXCEPTION-SWALLOW-1
+    issue: "Empty catch or broad exception (hides errors)"
+    name: "Exception swallowed"
+    title: "Empty except or catch that ignores errors"
+    description: >
+      ตรวจพบ except/catch ที่ว่างหรือแค่ pass/print โดยไม่ log หรือรายงาน
+      ทำให้การโจมตีหรือข้อผิดพลาดไม่ถูกตรวจพบ
+    owasp_category: "A09: Security Logging and Monitoring Failures"
+    type: "Missing Logging"
+    severity: Low
+    languages:
+      - python
+      - java
+    pattern: (?i)(except\s*:?\s*pass|except\s+Exception\s*:\s*pass|catch\s*\([^)]+\)\s*\{\s*\})
+    recommendation: >
+      Log exception ที่เหมาะสมและ monitor ไม่ควรปล่อยให้ fail แบบ silent
+    disabled: false
+
+ast_rules: []

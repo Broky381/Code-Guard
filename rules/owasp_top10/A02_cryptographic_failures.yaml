@@ -1,0 +1,112 @@
+rules:
+  - id: OWASP-A02-2021-HARDSECRET-1
+    issue: "Hardcoded API key or secret in source code"
+    name: "Hardcoded API key or secret"
+    title: "Potential hardcoded API key / secret in source code"
+    description: >
+      ตรวจพบตัวแปรที่มีชื่อบ่งบอกว่าเป็น api key, secret, token
+      และกำหนดค่าตรงด้วย string literal ซึ่งเสี่ยงต่อการรั่วไหลของความลับ
+    owasp_category: "A02: Cryptographic Failures / A08: Software and Data Integrity Failures"
+    type: "Hardcoded Secrets"
+    severity: High
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(api_key|apikey|secret_key|access_key|auth_token|api_token|jwt_secret)\s*=\s*['\"][^'\"]+['\"]
+    example_vulnerable_code: |
+      api_key = "AKIAIOSFODNN7EXAMPLE"
+      const JWT_SECRET = "super-secret-key";
+    recommendation: >
+      เก็บ secret ทั้งหมดใน secret manager / environment variables / vault
+      ไม่ควร commit ค่า secret ลงใน source code
+    disabled: false
+
+  - id: OWASP-A02-2021-HARDPASS-1
+    issue: "Hardcoded password in source code"
+    name: "Hardcoded password in source code"
+    title: "Hardcoded password detected"
+    description: >
+      ตรวจพบตัวแปรที่มีชื่อสื่อถึง password และกำหนดค่าตรงด้วย string literal
+      ซึ่งเสี่ยงต่อการถูกนำไปใช้โจมตีหรือรั่วไหลออกนอกระบบ
+    owasp_category: "A02: Cryptographic Failures"
+    type: "Hardcoded Secrets"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(password|passwd|pwd)\s*=\s*['\"][^'\"]+['\"]
+    example_vulnerable_code: |
+      db_password = "P@ssw0rd!"
+      String adminPassword = "admin123";
+    recommendation: >
+      อย่า hardcode password ใน source code ให้เก็บใน secret store / env variable
+      และใช้การโหลดค่าจาก config ที่มีการป้องกันแทน
+    disabled: false
+
+  - id: OWASP-A02-2021-PY-VERIFY-1
+    issue: "requests verify=False (TLS verification disabled)"
+    name: "requests verify=False (TLS verification disabled)"
+    title: "TLS certificate verification disabled in Python requests"
+    description: >
+      ตรวจพบการใช้ requests.*(..., verify=False) ซึ่งปิดการตรวจสอบ certificate ของ TLS
+      เสี่ยงต่อการถูก MITM และผิดแนวปฏิบัติด้านความปลอดภัย
+    owasp_category: "A02: Cryptographic Failures / A05: Security Misconfiguration"
+    type: "Insecure Config"
+    severity: High
+    languages:
+      - python
+    pattern: requests\.(get|post|put|delete|head|options)\s*\(.*verify\s*=\s*False.*\)
+    example_vulnerable_code: |
+      import requests
+      resp = requests.get("https://api.example.com/data", verify=False)
+    recommendation: >
+      อย่าปิด verify ใน production ตรวจสอบให้แน่ใจว่าใช้ certificate ที่ถูกต้อง
+      และให้ requests ตรวจสอบ TLS certificate ตามปกติ
+    disabled: false
+
+  - id: OWASP-A02-2021-LOG-SECRET-1
+    issue: "Sensitive data logged (password/token/secret)"
+    name: "Sensitive data logged (password/token/secret)"
+    title: "Potential logging of sensitive information"
+    description: >
+      ตรวจพบการ log ข้อความที่มีคำว่า password / token / secret
+      ซึ่งอาจทำให้ข้อมูลสำคัญถูกเก็บไว้ใน log file ที่เข้าถึงได้ง่าย
+    owasp_category: "A02: Cryptographic Failures"
+    type: "Sensitive Data Exposure"
+    severity: Medium
+    languages:
+      - python
+      - javascript
+      - java
+    pattern: (?i)(logger\.(info|debug|warn|warning|error)|print)\(.*(password|passwd|token|secret).*\)
+    example_vulnerable_code: |
+      logger.info("User password is %s", password)
+      console.log("Reset token:", token);
+    recommendation: >
+      อย่า log ข้อมูลสำคัญ เช่น password, token, secret ให้ mask หรือไม่ log เลย
+      และระบุ policy การ log อย่างชัดเจน
+    disabled: false
+
+  - id: OWASP-A02-2021-JAVA-HTTP-1
+    issue: "Use of HTTP instead of HTTPS in Java"
+    name: "Use of HTTP instead of HTTPS in Java"
+    title: "Insecure HTTP URL detected in Java code"
+    description: >
+      ตรวจพบการใช้ URL ที่ขึ้นต้นด้วย http:// ในโค้ด Java
+      ซึ่งอาจทำให้ข้อมูลถูกดักฟังหรือดัดแปลงระหว่างทางได้
+    owasp_category: "A02: Cryptographic Failures"
+    type: "Sensitive Data Exposure"
+    severity: Medium
+    languages:
+      - java
+    pattern: "\"http://[^\"]+\""
+    example_vulnerable_code: |
+      URL url = new URL("http://api.example.com/data");
+    recommendation: >
+      ใช้ HTTPS แทน HTTP สำหรับทุกการเชื่อมต่อ โดยเฉพาะเมื่อส่งข้อมูลสำคัญ
+    disabled: false
+
+ast_rules: []
+

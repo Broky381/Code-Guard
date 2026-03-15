@@ -1,0 +1,5 @@
+name: JavaScript
+id: javascript
+extensions:
+  - .js
+use_ast: false

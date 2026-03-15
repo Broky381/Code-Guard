@@ -1,0 +1,12 @@
+# .codeguard.yaml for testing
+
+# 1. Disable a specific rule
+disabled_rules:
+  - hardcoded-password
+
+# 2. Exclude a file from the scan
+exclude_paths:
+  - "deprecated_import.py"
+
+# 3. Set the severity threshold for exit code
+severity_threshold: Medium
